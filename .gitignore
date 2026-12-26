@@ -1,0 +1,12 @@
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+build/
+dist/
+*.db
+*.sqlite
+*.sqlite3
+*.exe
+*.log
+.env

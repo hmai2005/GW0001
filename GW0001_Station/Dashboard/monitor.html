@@ -1,0 +1,322 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GW001 Monitor · GW001</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b121c;--panel:#121e2c;--line:#273648;--muted:#a0b1c5;--text:#f0f6fe;--a:#49dfc1;--b:#74afff;--amber:#ffbd66;--red:#ff8787;--shade:#1b2a3b;--mono:Consolas,monospace}
+body.light{color-scheme:light;--bg:#eef3f7;--panel:white;--line:#d7e1eb;--muted:#51677b;--text:#152b40;--a:#007761;--b:#225ebc;--amber:#95580a;--red:#b32532;--shade:#e8eff5}
+body{margin:0;background:var(--bg);color:var(--text);font:14px "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input,a{font:600 13px "Segoe UI",Arial,sans-serif;color:inherit;background:var(--shade);padding:8px 13px;border:1px solid var(--line);border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+button,select,a{cursor:pointer}button:hover:enabled,a:hover{border-color:var(--a);color:var(--a)}button:disabled{opacity:.42;cursor:default}
+svg{vertical-align:middle}svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.45px}h2{font-size:15px;font-weight:600}p,small,.muted,label{font-size:12px;line-height:1.55;color:var(--muted)}
+header,nav,.flex,.row,.sectionTitle,.badge,.brand,.seg,footer{display:flex;align-items:center;gap:10px}
+header{background:var(--panel);padding:0 2.1vw;border-bottom:1px solid var(--line);height:62px;gap:4vw}
+.brand{font-weight:650;font-size:18px;white-space:nowrap}.logo{color:var(--a);width:32px}.brand small{font:12px var(--mono);color:var(--a);padding:3px 5px;background:var(--shade);border-radius:4px}
+nav{height:100%}nav button{height:100%;background:none;border:none;border-radius:0;color:var(--muted);font-size:14px;padding:0 16px}nav .active{color:var(--a);box-shadow:inset 0 -3px var(--a)}
+.tools{margin-left:auto}#clock{font:14px var(--mono)}#theme{padding:7px}
+main{width:96%;max-width:1800px;margin:0 auto}section[hidden],[hidden]{display:none!important}
+.row,footer{justify-content:space-between;flex-wrap:wrap}.sectionTitle{margin:16px 0;justify-content:space-between;flex-wrap:wrap}.sectionTitle h1{display:inline}
+.badge{gap:7px;color:var(--a);font-size:12px;font-weight:600;white-space:nowrap}.badge:before{content:"";background:currentColor;width:7px;height:7px;border-radius:100%}
+.warn{color:var(--amber)}.bad{color:var(--red)}.dim{color:var(--muted)}.ok{color:var(--a)}
+.grid{display:grid;gap:13px;margin-bottom:13px;grid-template-columns:repeat(4,minmax(0,1fr))}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.notice{padding:10px 14px;border:1px solid currentColor;border-left-width:4px;border-radius:6px;margin-bottom:12px;font-size:13px;line-height:1.55}
+.kpi{position:relative;overflow:hidden}.kpi .label{color:var(--muted);font-weight:600;font-size:13px}
+.value{font:600 clamp(27px,2.25vw,42px) var(--mono);letter-spacing:-1.5px;margin:9px 0}.unit{font:500 16px "Segoe UI",sans-serif;color:var(--muted);letter-spacing:0}
+.spark{width:40%;height:40px;position:absolute;right:14px;bottom:31px}.kpi small{display:block;white-space:nowrap}
+.split{grid-template-columns:minmax(0,2.1fr) minmax(324px,1fr)}.bottom{grid-template-columns:minmax(0,1.45fr) minmax(335px,1fr)}
+.seg{gap:2px;border:1px solid var(--line);border-radius:7px;padding:3px;background:var(--bg);flex-wrap:wrap}
+.seg button{font-size:12px;border:0;background:none;color:var(--muted);padding:6px 10px}.seg .active{background:var(--shade);color:var(--a)}
+#legend{margin:13px 0 5px;gap:18px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+#legend i{display:inline-block;width:14px;height:3px;margin:0 6px 3px 0;border-radius:4px}
+#chart{position:relative;height:clamp(175px,24vh,325px);margin-bottom:6px}
+#chart svg{width:100%;height:100%}#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 3px 15px #0002;padding:10px;border-radius:5px;top:4px;font-size:12px;line-height:1.7}
+.empty{display:grid;place-items:center;color:var(--muted);height:100%;padding:18px;text-align:center;font-size:13px}
+.stack{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.stack>div+div,.line{border-top:1px solid var(--line);padding-top:12px}.stack p{margin-top:7px}.stack b{font:600 14px var(--mono);color:var(--text)}
+.action{color:var(--a);font-size:12px;padding:6px 10px} .primary,.primary:hover:enabled{background:var(--a);color:var(--bg)}
+.scroll{overflow:auto;margin-top:10px}table{border-collapse:collapse;text-align:left;white-space:nowrap;width:100%;font-size:13px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:12px;background:var(--shade);position:sticky;top:0}
+td{font:13px var(--mono)}td:first-child{font-family:inherit}tbody tr:last-child td{border:none}tbody tr:hover{background:var(--shade)}
+.event{padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.event:last-child{border:0}.event b{font-weight:600}
+footer{border-top:1px solid var(--line);margin:14px 0;padding:10px 0;color:var(--muted);font-size:12px}
+#files .row{padding:15px 0;border-bottom:1px solid var(--line)}#files .row:last-child{border:0}
+progress{width:100%;accent-color:var(--a);height:12px;margin:12px 0}
+pre{overflow:auto;background:var(--bg);padding:14px;line-height:1.65;max-height:38vh}
+form{margin:14px 0;display:flex;gap:12px;align-items:end;flex-wrap:wrap}label{display:grid;gap:5px}input,select{color:var(--text);min-height:37px}
+#dbtable{max-height:48vh}#pager{padding-top:12px}#summary{padding:10px 0;color:var(--muted);font-size:13px}#summary b{color:var(--text)}
+#toast{position:fixed;right:18px;bottom:20px;background:var(--panel);border:1px solid var(--amber);padding:14px;border-radius:8px}
+@media(max-height:800px){header{height:50px}.sectionTitle{margin:10px 0}article{padding:12px 14px}.grid{gap:10px;margin-bottom:10px}.stack{gap:7px}.stack>div+div{padding-top:8px}.value{margin:6px 0}.event{padding:8px 0}td,th{padding:7px 9px}footer{margin:9px 0}#legend{margin:8px 0 3px}#chart{height:170px}}
+@media(max-width:1050px){header{gap:2vw}nav{gap:3px}nav button{padding:0 9px}#clock,.brand small{display:none}.spark{width:28%}.grid{gap:9px}.kpi{padding:12px}.seg button{padding:6px}.kpi small{font-size:11px}}
+@media(max-width:880px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.bottom{grid-template-columns:minmax(0,1fr)}header{flex-wrap:wrap;height:auto;padding-top:10px}nav{order:3;width:100%;height:40px}.spark{width:34%}.flex{flex-wrap:wrap}.sectionTitle{gap:8px}}
+@media(max-width:510px){.spark{display:none}nav button{font-size:12px;padding:0 5px}.kpi small{white-space:normal}.kpi .badge{font-size:10px}article{padding:11px}.seg button{font-size:11px}.kpi .row{gap:3px}.grid{gap:6px}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 34 34" class="logo"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M3 13V7Q3 3 7 3H27Q31 3 31 7V27Q31 31 27 31H7Q3 31 3 27V21M0 17H10L14 9 19 25 23 17H28"/></svg>GW001 Monitor <small>LAN</small></div><nav id="nav"></nav><div class="tools flex"><span id="clock"></span><span id="demo" hidden class="badge warn">MÔ PHỎNG</span><button id="theme" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện">◐</button></div></header>
+<main><div class="sectionTitle"><div class="flex"><h1 id="title">Tổng quan</h1><p id="device">GW001 · ESP32-S3</p></div><div class="flex" id="health"></div></div>
+<div id="alerts"></div>
+<section id="view0">
+<article class="row" style="padding:10px 14px;margin-bottom:12px">
+<div class="flex"><b>W5500 · Ethernet</b><span class="badge" id="radio"></span><small id="cmd"></small></div>
+<div class="flex"><button disabled id="on" onclick="send('/radio/ON')">Bật Wi-Fi</button><button disabled id="off" onclick="send('/radio/OFF')">Tắt Wi-Fi</button>
+<button id="flash" disabled onclick="$('binfile').click()">↑ Nạp firmware</button>
+<input hidden type="file" id="binfile" accept=".bin"></div></article>
+<article hidden id="flashbox" style="padding:12px 16px;margin-bottom:12px"><div class="row"><b id="flashtext"></b><small id="flashpct"></small></div>
+<progress id="flashbar" style="width:100%;height:7px;accent-color:#1fbba4" max="100"></progress></article><div id="kpis" class="grid"></div>
+<div class="grid split"><article><div class="row"><h2>Xu hướng tín hiệu</h2><div id="selectChart" class="seg"></div></div><div id="legend" class="flex"></div>
+<div id="chart"><div id="plot" style="height:100%"></div><div hidden id="tip"></div></div>
+<div class="row"><small id="chartnote"></small><small id="span"></small></div></article><article class="stack" id="controls"></article></div>
+<div class="grid bottom"><article><div class="row"><h2>RS485 trực tiếp · LIVE</h2><button class="action" onclick="openDB(0)">Lịch sử →</button></div><div id="recent" class="scroll"></div></article>
+<article><div class="row"><h2>Nhật ký nguồn</h2><button class="action" onclick="openDB(2)">Tất cả →</button></div><div id="events"></div></article></div>
+</section>
+<section id="view1" hidden><div class="grid" id="sdmetrics"></div><p id="aiSync" style="margin-bottom:12px"></p>
+<article style="margin-bottom:14px"><div class="row"><h2>Đọc tệp qua Ethernet</h2><small>Chỉ đọc · Ảnh chụp tại thời điểm yêu cầu</small></div>
+<div id="remote"></div><div id="transfer"></div><pre id="preview" hidden></pre></article>
+<article><div class="row"><h2>Đồng bộ tự động qua Ethernet</h2><a href="/sd_log">Tải CSV đã đồng bộ ↓</a></div>
+<p>Gateway tự gửi các mẫu chưa ACK. Danh sách này chỉ gồm các dòng đã ghi trong nhật ký đồng bộ trên laptop.</p><div class="scroll" id="logrows"></div></article>
+<article style="margin-top:14px"><div class="row"><div><h2>Đọc tệp trực tiếp bằng đầu đọc thẻ</h2><p>Chọn CSV hoặc nhật ký ACK từ ổ thẻ SD. Tệp được mở cục bộ, không đưa vào LIVE hay database.</p></div><input type="file" id="localFile" accept=".csv,.txt"></div>
+<div class="row" style="margin-top:12px"><small id="fileInfo">Chưa chọn tệp.</small><div class="flex"><button id="prev" disabled onclick="viewFile(-1)">← Trước</button><button id="next" disabled onclick="viewFile(1)">Tiếp →</button><a id="copyFile" hidden>Tải bản sao ↓</a></div></div>
+<pre id="contents" hidden></pre></article></section>
+<section id="view2" hidden><div id="stats" class="grid"></div><article>
+<div class="row"><div id="dbtabs" class="seg"></div><a href="/backup">Sao lưu SQLite ↓</a></div>
+<form id="filters"><label>Từ ngày<input id="start" type="date"></label><label>Đến hết ngày<input id="end" type="date"></label><label id="groupBox"><span id="groupLabel">Node</span><select id="group"></select></label><button class="primary">Áp dụng</button><button type="button" onclick="clearFilters()">Đặt lại</button><a id="export" style="margin-left:auto">Xuất CSV đã lọc ↓</a></form>
+<div id="summary"></div><div class="scroll" id="dbtable"></div><div class="row" id="pager"></div>
+</article><p style="margin-top:12px">Lọc theo giờ laptop nhận dữ liệu. CSV gồm toàn bộ kết quả đã áp dụng bộ lọc. Bản sao SQLite gồm cả ba bảng.</p></section>
+<footer><div id="foot"></div><span id="updated"></span></footer></main><div id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id)
+const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M4 8l5-6h10v20H4z M10 6v4m3-4v4m3-4v4','M3 6a9 4 0 0 0 18 0 9 4 0 0 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0','M2 8q10-9 20 0M5 12q7-6 14 0M9 16q3-3 6 0M12 20h.1','M13 2L4 14h7l-1 8 10-13h-8z']
+const icon=i=>'<svg class="i" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'
+const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const num=x=>x==null?'—':x.toLocaleString('vi-VN'),f=(x,n=2)=>x==null?'—':Number(x).toFixed(n),v=x=>x==null||x<0?'—':f(x/1000,3)
+const bytes=x=>x<1024?x+' B':x<1048576?f(x/1024,1)+' KiB':x<1073741824?f(x/1048576,1)+' MiB':f(x/1073741824,1)+' GiB'
+const time=t=>t?new Date(t*1000).toLocaleTimeString('vi-VN'):'—',date=t=>t?new Date(t*1000).toLocaleString('vi-VN'):'—'
+const badge=(a,c='')=>'<span class="badge '+c+'">'+esc(a)+'</span>'
+const button=(label,fn,dis=false,c='')=>'<button class="'+c+'" onclick="'+fn+'" '+(dis?'disabled':'')+'>'+label+'</button>'
+const seg=(id,opts,idx,fn)=>$(id).innerHTML=opts.map((x,i)=>button(x,fn+'('+i+')',false,i===idx?'active':'')).join('')
+const table=(heads,rows)=>rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">Chưa có bản ghi</div>'
+let page=0,plot=0,d,s,live,fresh,busy=false,previewId='',toastTimer,tab=0,trail=[0],query='',serial=0,connected=false
+const pages=['Tổng quan','Thẻ SD','Database'],signals=['Nhiệt độ','Độ ẩm','Analog','Nguồn']
+function note(t){$('toast').hidden=false;$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4500)}
+function go(i){
+ page=i;serial++;$('title').textContent=pages[i]
+ pages.forEach((x,j)=>$('view'+j).hidden=j!==i)
+ seg('nav',pages.map((x,j)=>icon(j)+x),i,'go')
+ if(i===2)chooseTable(tab)
+ if(d)render()
+ window.scrollTo(0,0)
+}
+function theme(light){document.body.classList.toggle('light',light);$('theme').textContent=light?'☾  Tối':'☀  Sáng';localStorage.gsTheme=light?'light':'dark'}
+$('theme').onclick=()=>theme(!document.body.classList.contains('light'))
+theme(localStorage.gsTheme==='light')
+function chartSelect(i){plot=i;seg('selectChart',signals,i,'chartSelect');$('tip').hidden=true;if(d)draw()}
+function line(arr,w,h,pad,lo,hi,color){
+ let path='',move=true
+ arr.forEach((val,i)=>{if(val==null){move=true;return}
+ let x=pad+(w-pad-6)*(arr.length===1?1:i/(arr.length-1)),y=8+(h-17)*(hi-val)/(hi-lo)
+ path+=(move?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';move=false})
+ let end=arr.at(-1)
+ return '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/>'+(end!=null?'<circle r="3" fill="'+color+'" cx="'+(w-6)+'" cy="'+(8+(h-17)*(hi-end)/(hi-lo))+'"/>':'')
+}
+function spark(arr,color){
+ let a=arr.filter(x=>x!=null);if(a.length<2)return ''
+ let lo=Math.min(...a),hi=Math.max(...a)
+ return '<svg class="spark" viewBox="0 0 130 42" preserveAspectRatio="none">'+line(arr,130,42,1,lo-.01,hi+.01,color)+'</svg>'
+}
+function values(i){return i<2?d.series[i+1].map(a=>a[plot+1]):d.series.ai.map(a=>a[i-1]==null?null:a[i-1]/1000)}
+function kpi(i){
+ const node=i<2,r=d.nodes[i+1]||[],ok=node?live&&d.now-r[5]<8:fresh&&d.ai&&d.now-d.ai[4]<5
+ const arr=node?d.series[i+1].map(a=>a[1]):values(i)
+ const name=node?'RS485 · Node 0'+(i+1):'AIN'+(i-2)+' · GPIO'+(4-i)
+ const val=!ok?'—':node?f(r[2]):v(d.ai[i-2]),color=i%2?'var(--b)':'var(--a)'
+ const sub=node?(ok?f(r[3],1)+' %RH &nbsp; · &nbsp; SEQ '+num(r[0]):'— %RH · Chờ LIVE'):ok?'ADC &nbsp; '+v(d.ai[i])+' V':s.extended?'Chờ mẫu qua Ethernet':'Cần firmware LAN mới'
+ return '<article class="kpi"><div class="row"><span class="label">'+name+'</span>'+badge(ok?'Online':node?'Offline':'Chờ ADC',ok?'':node?'bad':'dim')+'</div><div class="value">'+val+' <span class="unit">'+(node?'°C':'V')+'</span></div>'+(ok?spark(arr.slice(-45),color):'')+'<small>'+sub+'</small></article>'
+}
+let lines=[],labels=[],unit=''
+function draw(){
+ if(!d||page!==0)return
+ $('tip').hidden=true
+ lines=plot<2?[values(0),values(1)]:plot===2?[values(2),values(3)]:[values(4)]
+ labels=plot<2?['Node 01','Node 02']:plot===2?['AIN0','AIN1']:['ADC nguồn']
+ unit=['°C','%RH','V','V'][plot]
+ if(!connected || plot<2&&!live || plot===2&&(!d.ai||d.now-d.ai[4]>=5)||plot===3&&(!powerFresh()||d.power.source==='EVENT'))lines=lines.map(()=>[])
+ const vals=lines.flat().filter(x=>x!=null),cols=['var(--a)','var(--b)']
+ $('legend').innerHTML=labels.map((x,i)=>'<span><i style="background:'+cols[i]+'"></i>'+x+' &nbsp; '+f(lines[i].at(-1),plot<2?2:3)+' '+unit+'</span>').join('')
+ $('chartnote').textContent='Theo thứ tự mẫu · Tối đa 120 mẫu mỗi kênh'
+ $('span').textContent=vals.length?'Min '+f(Math.min(...vals),3)+'  /  Max '+f(Math.max(...vals),3)+' '+unit:''
+ const w=$('chart').clientWidth||600,h=$('chart').clientHeight||200
+ if(!vals.length){$('plot').innerHTML='<div class="empty">'+(plot===3&&d.power.source==='EVENT'?'Chờ số đo sau sự kiện nguồn':'Chưa có mẫu '+signals[plot].toLowerCase())+'</div>';return}
+ let low=Math.min(...vals),high=Math.max(...vals),margin=Math.max((high-low)*.15,plot<2 ? 0.2 : 0.01),lo=low-margin,hi=high+margin
+ let svg='<svg viewBox="0 0 '+w+' '+h+'">'
+ for(let i=0;i<5;i++){const y=8+(h-17)*i/4;svg+='<path stroke="var(--line)" stroke-dasharray="4 4" d="M52 '+y+'H'+w+'"/><text x="1" y="'+(y+4)+'" fill="var(--muted)" font-size="11">'+f(hi-(hi-lo)*i/4,plot<2?2:3)+'</text>'}
+ $('plot').innerHTML=svg+lines.map((a,i)=>line(a,w,h,52,lo,hi,cols[i])).join('')+'</svg>'
+}
+$('chart').onmousemove=e=>{
+ let r=$('chart').getBoundingClientRect(),x=e.clientX-r.left
+ if(!lines.some(a=>a.length)||x<52){$('tip').hidden=true;return}
+ $('tip').innerHTML=lines.map((a,i)=>{let j=Math.round(Math.min(1,(x-52)/(r.width-58))*(a.length-1)),row=(plot<2?d.series[i+1]:d.series.ai)[j]
+ return labels[i]+' · '+f(a[j],3)+' '+unit+' · '+time(row?.[plot<2?3:0])}).join('<br>')
+ $('tip').style.left=Math.max(0,Math.min(x+10,r.width-232))+'px';$('tip').hidden=false
+}
+$('chart').onmouseleave=()=>$('tip').hidden=true
+function powerFresh(){
+ const p=d.power
+ return connected&&p.mv!=null&&p.source!=='EVENT'&&d.now-p.ts<(p.source==='POWER'?2:5)
+}
+function controlPanel(alarm){
+ const p=d.power,ok=powerFresh()
+ const power=alarm?badge(ok?'Cảnh báo':'Cảnh báo gần nhất','bad'):!ok?badge('Chờ số đo','dim'):p.level==='NORMAL'?badge('Bình thường'):badge('Đang đo','warn')
+ const mode=s.mode==='ETH'?'Ethernet':'—'
+ const hint=p.source==='EVENT'?'Lúc sự kiện · '+v(p.mv)+' V tại ADC · '+time(p.ts):ok?'Đo lúc '+time(p.ts)+' · '+p.source:'Chưa có số đo mới'
+ $('controls').innerHTML='<div><div class="row"><h2>'+icon(3)+' Kết nối</h2>'+badge(mode,live?'':'dim')+'</div><p>IP bo · <b>'+esc(s.ip||d.peer||'—')+'</b></p><p>Laptop · 192.168.10.10:5000</p></div>'+
+ '<div><div class="row"><h2>'+icon(4)+' Nguồn chính</h2>'+power+'</div><p>+5VD ước tính <b>'+v(ok?p.mv*2:null)+' V</b> &nbsp; ADC <b>'+v(ok?p.mv:null)+' V</b></p><small>'+esc(hint)+'</small></div>'+
+ '<div><div class="row"><h2>'+icon(1)+' Thẻ SD</h2>'+badge(!fresh?s.ts?'Mẫu cũ':'Chưa rõ':s.sd?'Sẵn sàng':'Lỗi thẻ',!fresh?'dim':s.sd?'':'bad')+'</div><p>SEQ <b>'+num(s.seq)+'</b> &nbsp; ACK <b>'+num(s.ack)+'</b> &nbsp; Chờ gửi <b>'+num(s.pending)+'</b></p></div>'
+}
+let localPage=0,localUrl="",readID=0,previewID=""
+async function send(path){
+ try{const r=await fetch(path,{method:'POST',headers:{'X-Panel':'1'}});if(!r.ok)throw Error(await r.json());await refresh()}
+ catch(e){note(e.message)}
+}
+function isFlashing(){return ['queued','requested','sending','boot'].includes(d.ota?.phase)}
+$('binfile').onchange=async function(){
+ const file=this.files[0];this.value=''
+ if(!file||$('flash').disabled)return
+ if(!/\.bin$/i.test(file.name)||file.size<256||file.size>0x1e0000)return note('Chọn file ứng dụng GW001.ino.bin, tối đa 1.875 MiB.')
+ if(!confirm('Nạp '+file.name+' ('+bytes(file.size)+') vào GW001 qua Ethernet?\nBo tạm dừng đo và khởi động lại. Giữ nguồn và cáp mạng trong suốt quá trình.'))return
+ $('flash').disabled=true
+ try{
+  const r=await fetch('/ota',{method:'POST',headers:{'X-Panel':'1'},body:file})
+  if(!r.ok)throw Error(await r.json())
+  await refresh()
+ }catch(e){note(e.message)}
+}
+function flashPanel(){
+ const o=d.ota||{}, pct=o.size?Math.floor(o.pos*100/o.size):0
+ $('flash').disabled=!canControl()||!s.lan_ota||!s.ota_ready||!s.sd||d.job.phase==='reading'||d.command.phase==='queued'
+ $('flash').title=!s.lan_ota?'Cần firmware GW001 hỗ trợ OTA qua LAN':'Chọn file GW001.ino.bin'
+ $('flashbox').hidden=!o.phase
+ $('flashtext').textContent=o.message||''
+ $('flashtext').className=o.phase==='done'?'ok':['failed','unknown'].includes(o.phase)?'bad':''
+ $('flashpct').textContent=o.size?'Đã gửi '+pct+'%':''
+ $('flashbar').value=pct
+ $('flashbar').hidden=!isFlashing()
+}
+function canControl(){return !isFlashing()&&fresh&&s.extended&&d.power.level==='NORMAL'&&powerFresh()}
+function panel(){
+ flashPanel()
+ const cmd=d.command,wait=cmd.phase==='queued'
+ $('on').disabled=!canControl()||!!s.radio||wait
+ $('off').disabled=!canControl()||!s.radio||wait
+ $('radio').textContent=!s.extended?'Wi-Fi · cần FW 1.2.0-LAN':!fresh?'Wi-Fi · chưa rõ':s.joined?'Wi-Fi · '+s.wifi_ip:s.radio?'Wi-Fi bật · chưa có IP':'Wi-Fi tắt'
+ $('radio').className='badge '+(fresh&&s.joined?'':s.radio?'warn':'dim')
+ $('cmd').textContent=({queued:'Đang chờ bo xác nhận',expired:'Lệnh hết hạn',failed:'Kiểm tra SSID trong GW_Config.h',done:'Đã xác nhận'})[cmd.phase]||'Dữ liệu luôn qua LAN'
+}
+async function remoteFiles(){
+ const j=d.job,reading=j.phase==='reading',ready=j.phase==='ready'
+ $('remote').innerHTML=!s.extended?'<p>Cần firmware 1.2.0-LAN để đọc tệp từ xa. Vẫn nhận được BATCH ở mục dưới.</p>':d.files.slice(0,s.files.length).map((name,i)=>'<div class="row event"><b>'+esc(name)+'</b><div class="flex"><small>'+ (s.files[i]<0?'Không có':bytes(s.files[i]))+'</small>'+button('Đọc từ thẻ',"send('/read/"+name+"')",!canControl()||reading||s.files[i]<=0||!s.sd)+'</div></div>').join('')
+ $('transfer').innerHTML=!j.id?'':'<div class="row"><b>'+esc(j.name)+'</b>'+(reading?button('Hủy',"send('/cancel')"):ready?'<a class="primary" href="/download?id='+j.id+'">Lưu bản sao ↓</a>':'')+'</div><progress value="'+j.pos+'" max="'+j.size+'"></progress><p>'+({reading:'Đang tải',ready:'Hoàn thành',error:'Lỗi đọc thẻ',cancelled:'Đã hủy',timeout:'Quá thời gian'})[j.phase]+' · '+bytes(j.pos)+' / '+bytes(j.size)+'</p>'
+ $('preview').hidden=!(ready||reading&&j.pos>=16384)
+ if(!$('preview').hidden&&previewID!==j.id){
+ $('preview').textContent='Đang xem trước…'
+ try{const r=await fetch('/preview?id='+j.id);if(!r.ok)throw Error();const txt=await r.text();if(j.id===d.job.id){$('preview').textContent='16 KiB đầu tệp\n'+txt;previewID=j.id}}
+ catch{$('preview').textContent='Không đọc được bản xem trước.'}
+ }
+}
+$('localFile').onchange=()=>{
+ const file=$('localFile').files[0]
+ if(localUrl)URL.revokeObjectURL(localUrl)
+ $('copyFile').hidden=$('contents').hidden=!file
+ $('prev').disabled=$('next').disabled=true
+ $('fileInfo').textContent='Chưa chọn tệp.'
+ if(!file)return
+ localUrl=URL.createObjectURL(file);$('copyFile').href=localUrl;$('copyFile').download=file.name
+ localPage=0;viewFile(0)
+}
+async function viewFile(delta){
+ const file=$('localFile').files[0],id=++readID
+ if(!file)return
+ const size=32768,count=Math.max(1,Math.ceil(file.size/size))
+ localPage=Math.min(count-1,Math.max(0,localPage+delta))
+ try{
+ const data=await file.slice(localPage*size,(localPage+1)*size).text()
+ if(id!==readID)return
+ $('contents').textContent=data
+ $('fileInfo').textContent=file.name+' · '+bytes(file.size)+' · Khối '+(localPage+1)+' / '+count
+ $('prev').disabled=!localPage;$('next').disabled=localPage>=count-1
+ }catch(e){note('Không đọc được tệp, kiểm tra ổ thẻ.')}
+}
+function render(){
+ s=d.status;live=connected&&d.now-d.last<8;fresh=live&&d.now-s.ts<8
+ $('demo').hidden=!d.demo
+ $('device').textContent='GW001  /  ESP32-S3  ·  '+(s.fw||'FW —')+(s.elf?' · '+s.elf.slice(0,8):'')
+ const contact=d.now-d.contact<10
+ $('health').innerHTML=badge(d.listener!=='ready'?'TCP chưa mở':live||contact?'TCP đã nhận kết nối':'TCP 5000 chờ kết nối',live||contact?'':'dim')+badge(fresh?'Trực tuyến':'Chưa có STATUS mới',fresh?'':'dim')
+ const msgs=[]
+ if(d.archive?.error)msgs.push(d.archive.error)
+
+ if(d.listener==='busy')msgs.push('Không mở được bộ thu. Kiểm tra IPv4 Ethernet 192.168.10.10, cổng 5000 và thư mục data. '+d.error)
+ else if(d.error)msgs.push('Bộ thu · '+d.error)
+ else if(!isFlashing()&&!fresh&&!powerFresh())msgs.push('Đang chờ dữ liệu Ethernet mới.')
+ const alarm=d.power.level==='WARNING'
+ if(fresh&&!s.sd)msgs.push('Thẻ SD chưa sẵn sàng. Kiểm tra ghi mẫu RS485.')
+ $('alerts').innerHTML=(alarm?'<div class="notice bad">'+(powerFresh()?'Cảnh báo nguồn · ADC '+v(d.power.mv)+' V':'Cảnh báo nguồn gần nhất · Chưa có số đo mới')+' · '+date(d.power.ts)+'</div>':'')+msgs.map(m=>'<div class="notice warn">'+esc(m)+'</div>').join('')
+ $('foot').textContent='W5500   /   TCP 5000    ·    SQLite   /   '+(d.demo?'demo_data':'data')+'/gateway.sqlite3'
+ $('updated').textContent='Nhận gần nhất · '+date(d.last)
+ if(page===0){
+ panel()
+ $('kpis').innerHTML=[0,1,2,3].map(kpi).join('')
+ controlPanel(alarm);draw()
+ $('recent').innerHTML=table(['Giờ nhận','Node','SEQ','Nhiệt độ','Độ ẩm'],(live?d.latest:[]).map(a=>[time(a[0]),a[1],num(a[2]),f(a[3])+' °C',f(a[4],1)+' %']))
+ $('events').innerHTML=d.events.slice(0,3).map(a=>'<div class="row event"><b class="'+(a[2]==='POWER_WARNING'?'bad':'ok')+'">'+(a[2]==='POWER_WARNING'?'Sụt / mất nguồn':'Phục hồi')+'</b><small>'+esc(a[0])+' · '+esc(a[4])+' mV</small></div>').join('')||'<div class="empty">Chưa có sự kiện nguồn</div>'
+ }else if(page===1)sd()
+}
+function sd(){
+ remoteFiles()
+ const a=d.archive||{}
+ $('aiSync').textContent=a.error||(a.log?'Analog + RTC · Đã lưu '+num(a.seq)+' / '+num(a.total)+' mẫu trên laptop'+(fresh?'':' · Trạng thái cũ'):'')
+ $('sdmetrics').innerHTML=['Trạng thái thẻ','SEQ gần nhất','ACK gần nhất','Mẫu chờ gửi'].map((label,i)=>'<article><p>'+label+'</p><div class="value">'+[fresh?s.sd?'Sẵn sàng':'Lỗi':'—',num(s.seq),num(s.ack),num(s.pending)][i]+'</div><small>'+(fresh?'Theo STATUS':'Chờ trạng thái mới')+'</small></article>').join('')
+ $('logrows').innerHTML=table(['Đồng bộ trên laptop',...columns[0].slice(1)],d.recent)
+}
+const tables=['samples','status','events','analog'],names=['RS485','Analog & trạng thái','Cảnh báo nguồn','AI + RTC trên SD']
+const columns=[['Laptop nhận','Node','SEQ','Uptime (ms)','Nhiệt độ (°C)','Độ ẩm (%)','RTC'],['Laptop nhận','Mạng','ADC nguồn (mV)','Nguồn','AIN0 (mV)','AIN1 (mV)','ADC0 (mV)','ADC1 (mV)','SEQ','ACK','Chờ gửi','SD','Bản tin','Radio','IP Wi-Fi'],['Laptop nhận','ID','Sự kiện','Uptime (ms)','ADC (mV)']]
+columns.push(['RTC đo (+07)','Laptop nhận','SEQ AI','Uptime (ms)','AIN0 (mV)','AIN1 (mV)','ADC0 (mV)','ADC1 (mV)','ADC nguồn (mV)','5VD (mV)','Nguồn','Mã file'])
+function openDB(i){tab=i;go(2)}
+function chooseTable(i){
+ if($('start').value&&$('end').value&&$('start').value>$('end').value){$('start').value='';$('end').value=''}
+ tab=i;seg('dbtabs',names,i,'chooseTable')
+ $('groupBox').hidden=i===3
+ $('groupLabel').textContent=['Node','Mạng','Sự kiện',''][i]
+ const list=[[['1','Node 01'],['2','Node 02']],[['ETH','Ethernet'],['WIFI','Wi-Fi']],[['POWER_WARNING','Cảnh báo'],['POWER_RECOVERED','Phục hồi']],[]][i]
+ $('group').innerHTML='<option value="">Tất cả</option>'+list.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('')
+ $('group').value='';apply()
+}
+function clearFilters(){$('start').value=$('end').value=$('group').value='';apply()}
+function apply(){
+ const start=$('start').value,end=$('end').value
+ if(start&&end&&start>end){note('Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.');return}
+ query='?'+new URLSearchParams({start,end,group:$('group').value})
+ trail=[0];loadRows()
+}
+$('filters').onsubmit=e=>{e.preventDefault();apply()}
+async function json(url){const r=await fetch(url);if(!r.ok)throw Error('Không đọc được dữ liệu');return r.json()}
+async function loadRows(){
+ const id=++serial,tableName=tables[tab]
+ $('export').href='/'+tableName+query
+ $('summary').textContent='Đang truy vấn…';$('pager').innerHTML='';$('dbtable').innerHTML=''
+ try{
+ const [res,info]=await Promise.all([json('/rows/'+tableName+'/'+trail.at(-1)+query),json('/info')])
+ if(id!==serial||page!==2)return
+ $('stats').innerHTML=[...names.slice(0,3),'SQLite + WAL'].map((label,i)=>'<article><p>'+label+'</p><div class="value">'+(i===3?bytes(info.size):num(info[tables[i]]))+'</div><small>'+(i===3?'Ổ đĩa trống '+bytes(info.free):'Tổng bản ghi')+'</small></article>').join('')
+ const [count,min,max,a,b]=res.stats
+ $('summary').innerHTML='<b>'+num(count)+' kết quả</b> &nbsp; '+(tab===3?'Lọc theo RTC · Mẫu NA chỉ hiện khi bỏ lọc ngày':count?date(min)+' – '+date(max):'')+(count&&tab!==2?' &nbsp; · &nbsp; Trung bình '+(tab===0?f(a)+' °C / '+f(b)+' %RH':'AIN0 '+f(a,3)+' V / AIN1 '+f(b,3)+' V'):'')
+ $('dbtable').innerHTML=table(columns[tab],res.rows);$('dbtable').scrollTop=0
+ $('pager').innerHTML=button('Mới nhất','trail=[0];loadRows()')+'<p>Trang '+trail.length+' · '+res.rows.length+' dòng</p><div class="flex">'+button('← Mới hơn','trail.pop();loadRows()',trail.length===1)+button('Cũ hơn →','trail.push('+res.older+');loadRows()',!res.older)+'</div>'
+ }catch(e){if(id===serial)$('summary').textContent='Truy vấn thất bại. Kiểm tra bộ lọc và kết nối ứng dụng.'}
+}
+async function refresh(){
+ if(busy)return;busy=true
+ try{d=await json('/state');connected=true;render()}
+ catch(e){connected=false;if(d)render();$('alerts').innerHTML='<div class="notice bad">Mất kết nối bộ thu trên laptop. Dữ liệu đã ngừng cập nhật.</div>';console.error(e)}
+ finally{busy=false}
+}
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('vi-VN')}
+go(0);chartSelect(0);tick();refresh();setInterval(tick,1000);setInterval(refresh,1200);window.onresize=draw
+</script></html>

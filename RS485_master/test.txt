@@ -1,0 +1,21 @@
+tạo gói firmware (có wifi):
+    cd D:\IoT\ESP32\RS485\python
+    python ota_tool.py --key .\ota_secret.key pack ../RS485_master/.pio/build/esp32-s3-devkitc-1/firmware.bin firmware_v1.2.0.ota
+    kiểm tra:
+    python ota_tool.py --key .\ota_secret.key verify firmware_v1.2.0.ota
+
+chạy tcp server trên lap:
+    python receiver.py --host 192.168.40.100
+    dừng: netstat -ano | findstr :8000 (tìm cổng)
+          Stop-Process -Id ... -Force
+    cập nhật firm: python ota_tool.py serve firmware_v1.2.0.ota
+
+CÂU LỆNH CHECK:
+    STATUS: ETHERET/WIFI
+    HELP: các câu lệnh
+    MODE WIFI: bật chế độ wifi
+    MODE ETH: bật ethernet
+
+    cd D:\IoT\ESP32\RS485\python
+    python receiver.py --host 192.168.10.10
+    python receiver.py --host 172.20.10.4
